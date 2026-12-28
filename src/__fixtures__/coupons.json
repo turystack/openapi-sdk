@@ -1,0 +1,429 @@
+{
+	"openapi": "3.0.3",
+	"info": {
+		"title": "Fixture API",
+		"version": "1.0.0"
+	},
+	"paths": {
+		"/api/v1/coupons": {
+			"post": {
+				"tags": ["Coupon"],
+				"operationId": "CouponController_create",
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/json": {
+							"schema": {
+								"$ref": "#/components/schemas/CreateCoupon"
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Coupon"
+								}
+							}
+						}
+					},
+					"409": {
+						"description": "conflict",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Problem"
+								}
+							}
+						}
+					}
+				}
+			},
+			"get": {
+				"tags": ["Coupon"],
+				"operationId": "list",
+				"parameters": [
+					{
+						"name": "page",
+						"in": "query",
+						"schema": {
+							"type": "integer"
+						}
+					},
+					{
+						"name": "status",
+						"in": "query",
+						"schema": {
+							"type": "string",
+							"enum": ["active", "expired"]
+						}
+					},
+					{
+						"name": "ids",
+						"in": "query",
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					},
+					{
+						"name": "codes",
+						"in": "query",
+						"style": "form",
+						"explode": false,
+						"schema": {
+							"type": "array",
+							"items": {
+								"type": "string"
+							}
+						}
+					},
+					{
+						"name": "filter",
+						"in": "query",
+						"style": "deepObject",
+						"explode": true,
+						"schema": {
+							"type": "object",
+							"properties": {
+								"code": {
+									"type": "string"
+								},
+								"min": {
+									"type": "number"
+								}
+							}
+						}
+					},
+					{
+						"name": "x-tenant",
+						"in": "header",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "array",
+									"items": {
+										"$ref": "#/components/schemas/Coupon"
+									}
+								}
+							}
+						}
+					}
+				},
+				"summary": "List coupons",
+				"description": "Paginated, newest first. Never closes a */ comment."
+			}
+		},
+		"/api/v1/coupons/{id}": {
+			"get": {
+				"tags": ["Coupon"],
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"200": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Coupon"
+								}
+							}
+						}
+					},
+					"404": {
+						"description": "nf",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Problem"
+								}
+							}
+						}
+					}
+				}
+			},
+			"delete": {
+				"tags": ["Coupon"],
+				"operationId": "delete",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"responses": {
+					"204": {
+						"description": "gone"
+					}
+				},
+				"deprecated": true
+			}
+		},
+		"/api/v1/admin/profile": {
+			"get": {
+				"tags": ["Admin"],
+				"operationId": "profile",
+				"responses": {
+					"200": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Profile"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/backoffice/profile": {
+			"get": {
+				"tags": ["Backoffice", "Extra"],
+				"operationId": "profile",
+				"responses": {
+					"200": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Profile"
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/coupon-codes/redeem": {
+			"post": {
+				"tags": ["coupon codes"],
+				"operationId": "redeem-code",
+				"requestBody": {
+					"content": {
+						"application/json": {
+							"schema": {
+								"type": "object",
+								"properties": {
+									"code": {
+										"type": "string"
+									},
+									"options": {
+										"type": "object",
+										"default": {},
+										"properties": {
+											"notify": {
+												"type": "boolean",
+												"default": true
+											}
+										}
+									}
+								},
+								"required": ["code"]
+							}
+						}
+					}
+				},
+				"responses": {
+					"200": {
+						"description": "ok"
+					}
+				}
+			}
+		},
+		"/api/v1/health": {
+			"get": {
+				"operationId": "health",
+				"responses": {
+					"200": {
+						"description": "ok",
+						"content": {
+							"application/json": {
+								"schema": {
+									"type": "object",
+									"properties": {
+										"ok": {
+											"type": "boolean"
+										}
+									}
+								}
+							}
+						}
+					}
+				}
+			}
+		},
+		"/api/v1/coupons/{id}/image": {
+			"put": {
+				"tags": ["Coupon"],
+				"operationId": "uploadImage",
+				"parameters": [
+					{
+						"name": "id",
+						"in": "path",
+						"required": true,
+						"schema": {
+							"type": "string"
+						}
+					}
+				],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"multipart/form-data": {
+							"schema": {
+								"type": "object",
+								"required": ["file"],
+								"properties": {
+									"file": {
+										"type": "string",
+										"format": "binary"
+									},
+									"alt": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"204": {
+						"description": "stored"
+					}
+				}
+			}
+		},
+		"/api/v1/sessions": {
+			"post": {
+				"tags": ["Auth"],
+				"requestBody": {
+					"required": true,
+					"content": {
+						"application/x-www-form-urlencoded": {
+							"schema": {
+								"type": "object",
+								"required": ["username", "password"],
+								"properties": {
+									"username": {
+										"type": "string"
+									},
+									"password": {
+										"type": "string"
+									}
+								}
+							}
+						}
+					}
+				},
+				"responses": {
+					"201": {
+						"description": "ok",
+						"content": {
+							"text/plain": {
+								"schema": {
+									"type": "string"
+								}
+							}
+						}
+					},
+					"default": {
+						"description": "error",
+						"content": {
+							"application/json": {
+								"schema": {
+									"$ref": "#/components/schemas/Problem"
+								}
+							}
+						}
+					}
+				}
+			}
+		}
+	},
+	"components": {
+		"schemas": {
+			"Coupon": {
+				"type": "object",
+				"required": ["id", "code"],
+				"properties": {
+					"expires_at": {
+						"type": "string",
+						"format": "date-time"
+					},
+					"id": {
+						"type": "string"
+					},
+					"code": {
+						"type": "string"
+					},
+					"owner_id": {
+						"type": "string",
+						"pattern": "^usr_[0-9A-Za-z]{24}$"
+					},
+					"percent": {
+						"type": "number"
+					}
+				}
+			},
+			"CreateCoupon": {
+				"type": "object",
+				"required": ["code"],
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"percent": {
+						"type": "number"
+					}
+				}
+			},
+			"Problem": {
+				"type": "object",
+				"required": ["code"],
+				"properties": {
+					"code": {
+						"type": "string"
+					},
+					"message": {
+						"type": "string"
+					}
+				}
+			},
+			"Profile": {
+				"type": "object",
+				"properties": {
+					"name": {
+						"type": "string"
+					}
+				}
+			}
+		}
+	}
+}

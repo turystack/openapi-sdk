@@ -1,0 +1,88 @@
+{
+	"license": "MIT",
+	"name": "@turystack/openapi-sdk",
+	"description": "Generates a dependency-free TypeScript SDK from any OpenAPI document, called as sdk.tag.operation().",
+	"private": false,
+	"version": "1.0.2",
+	"type": "module",
+	"packageManager": "pnpm@10.12.3",
+	"sideEffects": false,
+	"main": "./dist/index.js",
+	"module": "./dist/index.js",
+	"types": "./dist/index.d.ts",
+	"bin": {
+		"openapi-sdk": "./dist/cli.js"
+	},
+	"exports": {
+		".": {
+			"types": "./dist/index.d.ts",
+			"import": "./dist/index.js",
+			"default": "./dist/index.js"
+		}
+	},
+	"publishConfig": {
+		"access": "public"
+	},
+	"engines": {
+		"node": ">=20"
+	},
+	"files": [
+		"dist"
+	],
+	"scripts": {
+		"build": "tsc -p tsconfig.build.json && tsc-alias -p tsconfig.build.json && node scripts/copy-runtime.mjs",
+		"typecheck": "tsc --noEmit",
+		"test": "vitest run",
+		"test:cov": "vitest run --coverage",
+		"lint": "biome lint ./src",
+		"format": "biome format --write ./src",
+		"check": "biome check ./src",
+		"check:fix": "biome check --write ./src",
+		"prepack": "pnpm run build"
+	},
+	"repository": {
+		"type": "git",
+		"url": "https://github.com/turystack/openapi-sdk.git"
+	},
+	"dependencies": {
+		"@kubb/adapter-oas": "5.4.5",
+		"@kubb/ast": "5.4.5",
+		"@kubb/core": "5.4.5",
+		"@kubb/kit": "5.4.5",
+		"@kubb/parser-ts": "5.4.5",
+		"@kubb/plugin-ts": "5.0.2",
+		"@kubb/plugin-zod": "5.4.1",
+		"@kubb/renderer-jsx": "5.4.5",
+		"jiti": "^2.7.0",
+		"kubb": "5.4.5",
+		"yaml": "^2.9.1"
+	},
+	"peerDependencies": {
+		"zod": "^4.0.0"
+	},
+	"peerDependenciesMeta": {
+		"zod": {
+			"optional": true
+		}
+	},
+	"devDependencies": {
+		"@biomejs/biome": "2.5.4",
+		"@types/node": "^24.0.0",
+		"@vitest/coverage-v8": "^4.1.10",
+		"tsc-alias": "^1.9.1",
+		"typescript": "^7.0.2",
+		"vite": "^8.1.5",
+		"vitest": "^4.1.10",
+		"zod": "^4.4.3"
+	},
+	"turystack": {
+		"catalog": {
+			"level": "when-needed",
+			"area": "Languages and other clients",
+			"purpose": "A client of the API for whoever is not React",
+			"useWhen": "A script, another service, a partner or the e2e tests of the API call it",
+			"instead": "A React app: react-query-sdk; an iPhone or Android app: native-molda",
+			"requires": "The generated contract of the API"
+		}
+	}
+}
