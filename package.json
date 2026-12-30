@@ -3,7 +3,7 @@
 	"name": "@turystack/openapi-sdk",
 	"description": "Generates a dependency-free TypeScript SDK from any OpenAPI document, called as sdk.tag.operation().",
 	"private": false,
-	"version": "1.0.3",
+	"version": "1.1.0",
 	"type": "module",
 	"packageManager": "pnpm@10.12.3",
 	"sideEffects": false,
