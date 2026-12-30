@@ -96,6 +96,14 @@ export function patchSchemas(source: string): string {
 		.replace(/(?<=[\w$)])\.default\(\{\}\)(?=[\s.,)\]}])/g, '.prefault({})')
 }
 
+/** Drops the `.js` of the imports between the generated files, and of nothing else. */
+export function dropImportExtensions(source: string): string {
+	return source.replace(
+		/^((?:import|export|\}).*? from (['"])\.\/[\w-]+)\.js(\2;?)$/gm,
+		'$1$3',
+	)
+}
+
 /**
  * Refuses a directory that holds anything but this SDK: the project itself, a
  * parent of it, foreign files, or another SDK. Nothing is deleted here.
@@ -497,8 +505,25 @@ export async function generate(
 			),
 		)
 
+		const written = (await readdir(output))
+			.filter((file) => file !== MARKER)
+			.sort()
+
+		if (config.importExtension === 'none') {
+			await Promise.all(
+				written.map(async (file) => {
+					const target = path.join(output, file)
+
+					await writeFile(
+						target,
+						dropImportExtensions(await readFile(target, 'utf8')),
+					)
+				}),
+			)
+		}
+
 		return {
-			files: (await readdir(output)).filter((file) => file !== MARKER).sort(),
+			files: written,
 			operations: operations.length,
 		}
 	}

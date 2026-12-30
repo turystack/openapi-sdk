@@ -61,6 +61,19 @@ const acme = createAcme({ baseURL: process.env.API_BASE_URL! })
 const coupon = await acme.coupon.create({ body: { code: 'X10' } })
 ```
 
+## Next.js
+
+Turbopack does not take a `.js` import for a `.ts` file. `importExtension: 'none'` writes the imports between the generated files without the extension:
+
+```ts
+defineSdk({
+  name: 'acme',
+  input: '../api/openapi/public.json',
+  output: './src/~sdk',
+  importExtension: 'none',
+})
+```
+
 ## Validation
 
 `validate` turns on zod checks: `'request'`, `'response'`, `true` (both), or an object.

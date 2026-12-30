@@ -12,6 +12,12 @@ export type SdkConfig = {
 	headers?: Record<string, string>
 	naming?: Naming
 	/**
+	 * How the generated files import each other: `js` (the default) writes
+	 * `./client.js`, which NodeNext needs; `none` writes `./client`, for a
+	 * bundler that does not take `.js` for a `.ts` file, such as Next's Turbopack.
+	 */
+	importExtension?: ImportExtension
+	/**
 	 * Validate with zod at runtime: `request` checks bodies before sending,
 	 * `response` checks what comes back, `true` does both. The object form adds
 	 * error bodies and strict checking; see {@link ValidateOptions}. Needs `zod`
@@ -19,6 +25,8 @@ export type SdkConfig = {
 	 */
 	validate?: boolean | 'request' | 'response' | ValidateOptions
 }
+
+export type ImportExtension = 'js' | 'none'
 
 /** The object form of `validate`; every flag defaults to `false`. */
 export type ValidateOptions = {

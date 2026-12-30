@@ -16,7 +16,12 @@ import { promisify } from 'node:util'
 
 import { afterAll, beforeAll, describe, expect, it } from 'vitest'
 
-import { generate, MARKER, patchSchemas } from '@/generate.js'
+import {
+	dropImportExtensions,
+	generate,
+	MARKER,
+	patchSchemas,
+} from '@/generate.js'
 
 const run = promisify(execFile)
 const ROOT = path.resolve(__dirname, '..')
@@ -1218,6 +1223,42 @@ export async function check() {
 				baseURL,
 			}),
 		).toEqual({})
+	})
+})
+
+describe('importExtension', () => {
+	it('writes the same SDK with imports a bundler without .js aliases resolves', async () => {
+		const read = async (importExtension?: 'js' | 'none') => {
+			const output = path.join(workDirectory, `imports-${importExtension}`)
+			const { files } = await generate({
+				input: FIXTURE,
+				name: 'acme',
+				output,
+				validate: true,
+				...(importExtension
+					? {
+							importExtension,
+						}
+					: {}),
+			})
+
+			return Promise.all(
+				files.map((file) => readFile(path.join(output, file), 'utf8')),
+			)
+		}
+		const byDefault = await read()
+		const without = await read('none')
+
+		expect(await read('js')).toEqual(byDefault)
+		expect(byDefault.join('\n')).toContain("from './client.js'")
+		expect(without.join('\n')).not.toMatch(/from ['"]\.\/[^'"]+\.js['"]/)
+		expect(without).toEqual(byDefault.map(dropImportExtensions))
+	})
+
+	it('leaves the values of the document alone', () => {
+		const example = `  file: z.string().meta({ examples: ["from './a.js'"] }),`
+
+		expect(dropImportExtensions(example)).toBe(example)
 	})
 })
 

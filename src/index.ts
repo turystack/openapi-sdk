@@ -1,5 +1,6 @@
 export {
 	defineSdk,
+	type ImportExtension,
 	type SdkConfig,
 	type ValidateOptions,
 } from './config.js'
